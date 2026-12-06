@@ -4,64 +4,97 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hastane Randevu Sistemi</title>
-  <style>
-    :root { --ana: #0e7c86; --ana-koyu: #0a5c64; --acik: #e8f6f7; --yazi: #1f2d3d; --gri: #6b7a8c;
-            --yesil: #1f9d55; --kirmizi: #d64545; --sari: #e8a317; --kenar: #dde5ec; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #f3f7fa; color: var(--yazi); }
-    nav { background: linear-gradient(135deg, var(--ana-koyu), var(--ana)); color: #fff; padding: 14px 28px;
-          display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-    nav .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: .3px; }
-    nav .kisi { display: flex; align-items: center; gap: 12px; font-size: .92rem; }
-    nav a { color: #fff; text-decoration: none; background: rgba(255,255,255,.18); padding: 6px 14px; border-radius: 20px; }
-    nav a:hover { background: rgba(255,255,255,.32); }
-    main { max-width: 1040px; margin: 24px auto; padding: 0 18px 40px; }
-    h2 { margin: 30px 0 12px; font-size: 1.25rem; color: var(--ana-koyu); }
-    h3 { margin: 18px 0 8px; font-size: 1rem; color: var(--yazi); } small { color: var(--gri); font-weight: 400; }
-    .kart { background: #fff; border-radius: 12px; padding: 18px 20px; margin: 14px 0; box-shadow: 0 1px 4px rgba(20,40,60,.08); border: 1px solid var(--kenar); }
-    .kart > b:first-child { display: block; margin-bottom: 8px; color: var(--ana-koyu); }
-    .izgara { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
-    .mesaj { padding: 11px 16px; border-radius: 10px; margin: 12px 0; font-weight: 500; }
-    .ok { background: #dff5e8; color: #14633a; border-left: 5px solid var(--yesil); }
-    .hata { background: #fde6e6; color: #8f2424; border-left: 5px solid var(--kirmizi); }
-    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 4px rgba(20,40,60,.08); }
-    th { background: var(--acik); color: var(--ana-koyu); text-align: left; font-size: .85rem; text-transform: uppercase; letter-spacing: .4px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--kenar); vertical-align: top; }
-    tr:last-child td { border-bottom: 0; }
-    input, select { padding: 8px 10px; border: 1px solid #c3cfda; border-radius: 8px; font-size: .92rem; background: #fff; margin: 3px 2px; }
-    input:focus, select:focus { outline: 2px solid var(--ana); border-color: var(--ana); }
-    button { padding: 8px 14px; border: 0; border-radius: 8px; background: var(--ana); color: #fff; font-size: .9rem; cursor: pointer; margin: 3px 2px; }
-    button:hover { background: var(--ana-koyu); }
-    button.tehlike { background: var(--kirmizi); } button.tehlike:hover { background: #b03333; }
-    button.yesil { background: var(--yesil); } button.yesil:hover { background: #17793f; }
-    form.satir { display: inline; }
-    .slot { display: inline-block; margin: 4px; padding: 9px 14px; border-radius: 8px; color: #fff; font-size: .92rem; border: 0; text-decoration: none; }
-    .bos { background: var(--yesil); cursor: pointer; } .bos:hover { background: #17793f; }
-    .dolu { background: var(--kirmizi); opacity: .9; cursor: default; }
-    .rozet { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: .78rem; font-weight: 600; background: #e6ebf0; color: #455468; }
-    .rozet.bekliyor { background: #fdf0d2; color: #8a5d00; } .rozet.onaylandi { background: #dff5e8; color: #14633a; }
-    .rozet.reddedildi, .rozet.iptal { background: #fde6e6; color: #8f2424; }
-    .etiket { display: inline-block; font-size: .75rem; background: var(--acik); color: var(--ana-koyu); border-radius: 10px; padding: 2px 9px; margin: 2px 2px 2px 0; }
-    .asistan { color: var(--ana-koyu); font-size: .85rem; }
-    .kullanici-kart { display: block; text-decoration: none; color: inherit; transition: transform .12s, box-shadow .12s; }
-    .kullanici-kart:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(20,40,60,.14); }
-    .kullanici-kart .ad { font-weight: 700; font-size: 1.05rem; }
-    .rol { display: inline-block; font-size: .75rem; padding: 2px 10px; border-radius: 10px; background: var(--ana); color: #fff; margin-bottom: 6px; }
-    .grup { text-align: center; padding: 28px 20px; border: 2px solid transparent; }
-    .grup.secili { border-color: var(--ana); background: var(--acik); }
-    .bilgi { background: var(--acik); border-radius: 10px; padding: 10px 14px; margin: 10px 0; color: var(--ana-koyu); }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='stil.css') }}">
 </head>
-<body>
-  <nav>
-    <div class="logo"> Hastane Randevu Sistemi</div>
-    {% if kullanici %}<div class="kisi"><span>{{ kullanici }}</span><a href="{{ url_for('cikis') }}">Çıkış</a></div>{% endif %}
-  </nav>
-  <main>
+{# Rol grubu: sadece görünüm rengini ve karşılama metnini belirler, iş mantığı değildir #}
+{% set gruplar_rol = {'Hasta': 'hasta', 'Misafir': 'hasta', 'Doktor': 'doktor', 'Asistan': 'personel', 'Hemşire': 'personel',
+                      'Teknisyen': 'personel', 'Admin': 'yonetim', 'Hastane Yöneticisi': 'yonetim', 'Klinik Yöneticisi': 'yonetim'} %}
+{% set g = gruplar_rol.get(kullanici.rol(), 'hasta') if kullanici else 'hasta' %}
+{% set aciklamalar = {
+  'hasta': 'Randevu alın, randevularınızı ve reçetelerinizi buradan takip edin.',
+  'doktor': 'Randevu taleplerini onaylayın, müsaitliğinizi ve sunduğunuz hizmetleri yönetin, reçete yazın.',
+  'personel': 'Görev yaptığınız kliniklerin randevu ve hasta kabul işlemleri.',
+  'yonetim': 'Hastane, klinik, personel ve randevu yönetimi.'} %}
+<body data-g="{{ g }}">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="logo-isaret" viewBox="0 0 32 32">
+      <rect width="32" height="32" rx="9" fill="currentColor"/>
+      <path d="M4.5 17.5h5.2l2.6-6.6 4.1 11.4 3.2-8.6 1.7 3.8h6.2" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo" href="{{ url_for('giris') }}" aria-label="Hastane Randevu Sistemi ana sayfa">
+        <svg aria-hidden="true"><use href="#logo-isaret"/></svg>
+        <div><b>Hastane Randevu</b><span>Sağlık kuruluşu portalı</span></div>
+      </a>
+      <div class="ust-sag">
+        {% if kullanici %}
+        <div class="kisi-kutu">
+          <div class="avatar" aria-hidden="true">{{ kullanici.ad[0] }}{{ kullanici.soyad[0] }}</div>
+          <div class="kisi-ad"><b>{{ kullanici.tam_ad }}</b><span class="rol-rozet">{{ kullanici.rol() }}</span></div>
+        </div>
+        <a class="cikis" href="{{ url_for('cikis') }}">Çıkış</a>
+        {% else %}
+        <a class="ust-baglanti" href="{{ url_for('kayit') }}">Kayıt ol</a>
+        <a class="ust-baglanti dolgu" href="{{ url_for('giris') }}">Giriş yap</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {% if kullanici %}
+  <section class="karsilama">
+    <h1>Merhaba, {{ kullanici.ad }}</h1>
+    <p>{{ aciklamalar[g] }}</p>
+    <nav class="bolum-gezin" id="bolum-gezin" aria-label="Bu sayfadaki bölümler" hidden></nav>
+  </section>
+  {% endif %}
+
+  <div class="mesajlar">
   {% for kategori, mesaj in get_flashed_messages(with_categories=true) %}
-    <div class="mesaj {{ kategori }}">{{ mesaj }}</div>
+    <div class="mesaj {{ kategori }}" role="status">{{ mesaj }}</div>
   {% endfor %}
+  </div>
+
+  {% block sayfa %}
+  <main>
   {% block icerik %}{% endblock %}
   </main>
+  {% endblock %}
+
+  <script>
+  (function () {
+    // Geniş tabloları dar ekranda yatay kaydırılabilir kutuya al
+    document.querySelectorAll('main table').forEach(function (t) {
+      if (t.parentElement && t.parentElement.classList.contains('tablo-kutu')) return;
+      var kutu = document.createElement('div');
+      kutu.className = 'tablo-kutu';
+      t.parentNode.insertBefore(kutu, t);
+      kutu.appendChild(t);
+    });
+    // Sayfadaki bölüm başlıklarından hızlı gezinme bağlantıları üret
+    var gezin = document.getElementById('bolum-gezin');
+    var basliklar = document.querySelectorAll('main > h2, main > div > h2');
+    if (gezin && basliklar.length >= 3) {
+      basliklar.forEach(function (h, i) {
+        var kopya = h.cloneNode(true);
+        kopya.querySelectorAll('small').forEach(function (s) { s.remove(); });
+        var metin = kopya.textContent.replace(/\s+/g, ' ').trim();
+        if (!metin) return;
+        if (!h.id) h.id = 'bolum-' + (i + 1);
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = metin.length > 30 ? metin.slice(0, 29) + '...' : metin;
+        gezin.appendChild(a);
+      });
+      gezin.hidden = gezin.children.length === 0;
+    }
+  })();
+  </script>
 </body>
 </html>

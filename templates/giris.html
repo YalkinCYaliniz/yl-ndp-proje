@@ -1,80 +1,127 @@
 {% extends "base.html" %}
-{% block icerik %}
-<h2>Giriş</h2>
-<div class="izgara">
-  <form method="post" action="{{ url_for('giris_kullanici') }}" class="kart">
-    <b>Kullanıcı adı ile giriş</b>
-    <input name="kullanici_adi" placeholder="Kullanıcı adı" required>
-    <input type="password" name="sifre" placeholder="Şifre" required>
-    <button>Giriş yap</button>
-  </form>
-  <div class="kart">
-    <b>Hesabınız yok mu?</b>
-    <a href="{{ url_for('kayit') }}"><button type="button">Kayıt ol</button></a>
-    <a href="{{ url_for('misafir') }}"><button type="button" style="background:#6b7a8c">Kayıt olmadan devam et</button></a>
-    <p><small>Kayıt olmadan devam ederseniz randevu geçmişinizi görüntüleyemezsiniz.</small></p>
+{% block sayfa %}
+<section class="kahraman">
+  <svg class="nabiz" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 70h330l30-34 34 76 32-96 36 84 26-30h140l30-34 34 76 32-96 36 84 26-30h414" fill="none" stroke="#0a7f8f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+  </svg>
+  <div class="kahraman-ic">
+    <div>
+      <p class="ust-etiket">Çok şubeli sağlık kuruluşu</p>
+      <h1>Randevunuzu <em>birkaç adımda</em> alın</h1>
+      <p class="aciklama">Hastane, klinik ve doktorunuzu seçin; doktorun müsait olduğu saatlerden size uygun olanı ayırtın. Onay, ödeme ve reçeteniz tek yerde.</p>
+      <ol class="yol">
+        <li><div><b>Hastane ve kliniği seçin</b><span>Şubeleri, çalışma saatlerini ve bölümleri görün.</span></div></li>
+        <li><div><b>Doktoru ve hizmeti seçin</b><span>Süre ve ücret randevudan önce açıkça görünür.</span></div></li>
+        <li><div><b>Boş saati ayırtın</b><span>Doktor onayladığında randevunuz kesinleşir.</span></div></li>
+      </ol>
+    </div>
+
+    <form method="post" action="{{ url_for('giris_kullanici') }}" class="giris-kart">
+      <h2>Giriş yap</h2>
+      <p class="alt">Hesabınızla randevularınıza ulaşın.</p>
+      <label class="alan"><span>Kullanıcı adı</span>
+        <input name="kullanici_adi" placeholder="ornek.kullanici" autocomplete="username" required></label>
+      <label class="alan"><span>Şifre</span>
+        <input type="password" name="sifre" placeholder="Şifreniz" autocomplete="current-password" required></label>
+      <button class="ana-dugme">Giriş yap</button>
+      <div class="ikili">
+        <a class="vurgu" href="{{ url_for('kayit') }}">Kayıt ol</a>
+        <a href="{{ url_for('misafir') }}">Kayıt olmadan devam et</a>
+      </div>
+      <p class="not">Kayıt olmadan devam ederseniz randevu geçmişinizi sonradan görüntüleyemezsiniz.</p>
+    </form>
   </div>
-</div>
+</section>
 
-<h2>Kullanıcı seçerek giriş</h2>
-<p><small>Bir gruba tıklayın, kişiyi seçin ve şifresini girin. Demo şifresi tüm örnek kullanıcılar için aynıdır.</small></p>
-<div class="izgara">
-  {% for anahtar, ad, sayi in gruplar %}
-  <a class="kart kullanici-kart grup {{ 'secili' if anahtar == secili }}" href="{{ url_for('giris', grup=anahtar) }}">
-    <div class="ad">{{ ad }}</div>
-    <small>{{ sayi }} kişi</small>
-  </a>
-  {% endfor %}
-</div>
+<section class="ozellikler">
+  <h2>Neler yapabilirsiniz?</h2>
+  <div class="ozellik-izgara">
+    <div class="ozellik">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="14" r="8"/><path d="M20 20l7 7"/></svg>
+      <b>Doktor ve klinik arama</b>
+      <span>Ad ya da uzmanlıkla arayın, en yakın boş saati hemen görün.</span>
+    </div>
+    <div class="ozellik">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/></svg>
+      <b>Anlık doluluk</b>
+      <span>Yeşil saatler boş, kırmızı saatler dolu. Yalnızca doktorun müsait olduğu saatler görünür.</span>
+    </div>
+    <div class="ozellik">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="24" height="16" rx="3"/><path d="M4 14h24M9 20h5"/></svg>
+      <b>Ödeme seçenekleri</b>
+      <span>Nakit, kredi kartı veya sigorta ile ödeyin; tutar yönteme göre hesaplanır.</span>
+    </div>
+    <div class="ozellik">
+      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h11l6 6v18H8z"/><path d="M19 4v6h6M12 16h9M12 21h9"/></svg>
+      <b>Reçetelerim</b>
+      <span>Doktorunuzun yazdığı reçeteler hesabınızda saklanır.</span>
+    </div>
+  </div>
+</section>
 
-{% if secili %}
-<h2>{{ baslik }}</h2>
-{% if kategoriler or hastaneler %}
-<form method="get" class="kart">
-  <input type="hidden" name="grup" value="{{ secili }}">
-  {% if kategoriler %}
-  <label>Kategori:
-    <select name="rol" onchange="this.form.submit()">
-      <option value="">Tümü</option>
-      {% for rol, sayi in kategoriler %}
-      <option value="{{ rol }}" {{ 'selected' if rol == secili_rol }}>{{ rol }} ({{ sayi }})</option>
+<section class="demo" id="demo">
+  <details {{ 'open' if secili }}>
+    <summary>Demo hesapları (sunum için)</summary>
+    <p><small>Hesaplardan birini seçerek şifre girmeden önce rolleri inceleyebilirsiniz. Tüm örnek kullanıcıların şifresi aynıdır.</small></p>
+    <div class="izgara">
+      {% for anahtar, ad, sayi in gruplar %}
+      <a class="kart kullanici-kart grup {{ 'secili' if anahtar == secili }}" href="{{ url_for('giris', grup=anahtar, _anchor='demo') }}">
+        <div class="ad">{{ ad }}</div>
+        <small>{{ sayi }} kişi</small>
+      </a>
       {% endfor %}
-    </select>
-  </label>
-  {% endif %}
-  {% if secili == 'personel' and hastaneler %}
-  <label>Hastane:
-    <select name="hastane" onchange="this.form.submit()">
-      <option value="">Tüm Hastaneler</option>
-      {% for h in hastaneler %}
-      <option value="{{ h.ad }}" {{ 'selected' if h.ad == secili_hastane }}>{{ h.ad }}</option>
-      {% endfor %}
-    </select>
-  </label>
-  {% endif %}
-  <input name="q" value="{{ isim }}" placeholder="İsimle ara">
-  <button>Ara</button>
-</form>
-{% endif %}
-<div class="izgara">
-  {% for sira, k in liste %}
-  <a class="kart kullanici-kart" href="{{ url_for('giris_yap', sira=sira) }}">
-    <span class="rol">{{ k.rol() }}</span>
-    <div class="ad">{{ k.tam_ad }}</div>
-    {% if k.uzmanlik is defined %}<small>{{ k.uzmanlik }}</small>{% endif %}
-    {% if k.kapsam_etiketi is defined %}
-    <div style="margin-top:8px"><span class="etiket">{{ k.kapsam_etiketi }}</span></div>
+    </div>
+
+    {% if secili %}
+    <h2>{{ baslik }}</h2>
+    {% if kategoriler or hastaneler %}
+    <form method="get" action="{{ url_for('giris', _anchor='demo') }}" class="kart">
+      <input type="hidden" name="grup" value="{{ secili }}">
+      {% if kategoriler %}
+      <label>Kategori:
+        <select name="rol" onchange="this.form.submit()">
+          <option value="">Tümü</option>
+          {% for rol, sayi in kategoriler %}
+          <option value="{{ rol }}" {{ 'selected' if rol == secili_rol }}>{{ rol }} ({{ sayi }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      {% if secili == 'personel' and hastaneler %}
+      <label>Hastane:
+        <select name="hastane" onchange="this.form.submit()">
+          <option value="">Tüm Hastaneler</option>
+          {% for h in hastaneler %}
+          <option value="{{ h.ad }}" {{ 'selected' if h.ad == secili_hastane }}>{{ h.ad }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {% endif %}
+      <input name="q" value="{{ isim }}" placeholder="İsimle ara">
+      <button>Ara</button>
+    </form>
     {% endif %}
-    {% if k.klinikler is defined %}
-    <div style="margin-top:8px">
-      <span class="etiket"><b>Hastane:</b> {{ k.hastane_metni() }}</span>
-      {% for kl in k.klinikler %}<span class="etiket">{{ kl.ad }}</span>{% endfor %}
-      {% if k.doktor is defined and k.doktor %}<span class="etiket">{{ k.doktor.tam_ad }} ({{ k.doktor.uzmanlik }})</span>{% endif %}
-      {% if k.asistan_metni is defined and k.asistan_metni %}<span class="etiket">{{ k.asistan_metni }}</span>{% endif %}
+    <div class="izgara">
+      {% for sira, k in liste %}
+      <a class="kart kullanici-kart" href="{{ url_for('giris_yap', sira=sira) }}">
+        <span class="rol">{{ k.rol() }}</span>
+        <div class="ad">{{ k.tam_ad }}</div>
+        {% if k.uzmanlik is defined %}<small>{{ k.uzmanlik }}</small>{% endif %}
+        {% if k.kapsam_etiketi is defined %}
+        <div style="margin-top:8px"><span class="etiket">{{ k.kapsam_etiketi }}</span></div>
+        {% endif %}
+        {% if k.klinikler is defined %}
+        <div style="margin-top:8px">
+          <span class="etiket"><b>Hastane:</b> {{ k.hastane_metni() }}</span>
+          {% for kl in k.klinikler %}<span class="etiket">{{ kl.ad }}</span>{% endfor %}
+          {% if k.doktor is defined and k.doktor %}<span class="etiket">{{ k.doktor.tam_ad }} ({{ k.doktor.uzmanlik }})</span>{% endif %}
+          {% if k.asistan_metni is defined and k.asistan_metni %}<span class="etiket">{{ k.asistan_metni }}</span>{% endif %}
+        </div>
+        {% endif %}
+      </a>
+      {% endfor %}
     </div>
     {% endif %}
-  </a>
-  {% endfor %}
-</div>
-{% endif %}
+  </details>
+</section>
 {% endblock %}

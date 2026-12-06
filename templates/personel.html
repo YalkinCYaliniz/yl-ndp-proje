@@ -14,8 +14,8 @@
 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 24px; margin-bottom: 8px;">
   <h2 style="margin: 0;">Kliniğimin Onaylı Randevuları (Hasta Kabul)</h2>
   <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-    <a href="{{ url_for('panel') }}" class="slot" style="padding: 6px 12px; font-size: 0.82rem; margin: 0; background: {% if not secili_tarih or secili_tarih == 'tumu' %}var(--ana){% else %}#8fa3b7{% endif %};">Tüm Onaylılar</a>
-    <a href="{{ url_for('panel', tarih='bugun') }}" class="slot" style="padding: 6px 12px; font-size: 0.82rem; margin: 0; background: {% if secili_tarih == 'bugun' %}var(--ana){% else %}#8fa3b7{% endif %};">Sadece Bugün</a>
+    <a href="{{ url_for('panel') }}" class="filtre {{ 'aktif' if not secili_tarih or secili_tarih == 'tumu' }}">Tüm Onaylılar</a>
+    <a href="{{ url_for('panel', tarih='bugun') }}" class="filtre {{ 'aktif' if secili_tarih == 'bugun' }}">Sadece Bugün</a>
     <form method="get" action="{{ url_for('panel') }}" style="display: inline-flex; gap: 4px; align-items: center; margin: 0;">
       <input type="date" name="tarih" value="{{ secili_tarih if secili_tarih and secili_tarih not in ['tumu', 'bugun'] else '' }}" style="padding: 4px 8px; font-size: 0.82rem; margin: 0;">
       <button type="submit" style="padding: 6px 10px; font-size: 0.82rem; margin: 0;">Tarihe Git</button>

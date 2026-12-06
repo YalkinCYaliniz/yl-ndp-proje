@@ -11,7 +11,7 @@
 {% endif %}
 <h2>Doktor veya Klinik Ara</h2>
 <form method="get" class="kart">
-  <input name="q" value="{{ aranan }}" placeholder="Doktor veya klinik adı (örn. kardiyoloji, ayşe)" style="width:60%">
+  <input name="q" value="{{ aranan }}" placeholder="Doktor veya klinik adı (örn. kardiyoloji, ayşe)" style="width:min(100%, 520px)">
   <button>Ara</button>
   {% if aranan %}<a href="{{ url_for('panel') }}" style="margin-left:8px">Aramayı temizle</a>{% endif %}
 </form>
@@ -33,29 +33,43 @@
 {% endif %}
 
 <h2>Randevu Al</h2>
+<ol class="adimlar" aria-label="Randevu adımları">
+  <li class="{{ 'tamam' if secim.hastane }}">Hastane</li>
+  <li class="{{ 'tamam' if secim.klinik }}">Klinik</li>
+  <li class="{{ 'tamam' if secim.doktor }}">Doktor</li>
+  <li class="{{ 'tamam' if secim.hizmet }}">Hizmet</li>
+  <li class="{{ 'tamam' if secim.slotlar is not none }}">Gün</li>
+  <li>Saat</li>
+</ol>
 <form method="get" class="kart">
+  <div class="secimler">
+  <label class="alan"><span>Hastane</span>
   <select name="h" onchange="this.form.submit()">
     <option value="">Hastane seçin</option>
     {% for h in hastaneler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('h') == loop.index0|string }}>{{ h.ad }} ({{ h.acilis.strftime('%H:%M') }}-{{ h.kapanis.strftime('%H:%M') }})</option>{% endfor %}
-  </select>
+  </select></label>
   {% if secim.hastane %}
+  <label class="alan"><span>Klinik</span>
   <select name="k" onchange="this.form.submit()">
     <option value="">Klinik seçin</option>
     {% for k in secim.hastane.klinikler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('k') == loop.index0|string }}>{{ k.ad }}</option>{% endfor %}
-  </select>
+  </select></label>
   {% endif %}
   {% if secim.klinik %}
+  <label class="alan"><span>Doktor</span>
   <select name="d" onchange="this.form.submit()">
     <option value="">Doktor seçin</option>
     {% for d in secim.klinik.doktorlar %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('d') == loop.index0|string }}>{{ d.tam_ad }} ({{ d.uzmanlik }}){{ ' · ' ~ d.asistan_metni if d.asistan_metni }}</option>{% endfor %}
-  </select>
+  </select></label>
   {% endif %}
   {% if secim.doktor %}
+  <label class="alan"><span>Hizmet</span>
   <select name="s" onchange="this.form.submit()">
     <option value="">Hizmet seçin</option>
     {% for s in secim.hizmetler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('s') == loop.index0|string }}>{{ s.ad }} · {{ s.tur() }} · {{ s.sure_dk }} dk · {{ s.ucret_metni }}</option>{% endfor %}
-  </select>
+  </select></label>
   {% endif %}
+  </div>
   <noscript><button>Devam</button></noscript>
   {% if secim.doktor %}
   <div class="bilgi"><b>{{ secim.doktor.tam_ad }}</b> — {{ secim.doktor.uzmanlik }}
@@ -66,11 +80,14 @@
 {% if secim.gunler is not none %}
   <h3>Müsait Günler <small>(yeşil: boş yer var, kırmızı: tamamen dolu)</small></h3>
   {% if not secim.gunler %}<p>Doktorun tanımlı müsaitliği yok.</p>{% endif %}
+  {% set gun_adlari = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'] %}
   {% for gun, bos in secim.gunler %}
     {% set iso = gun.isoformat() %}
-    <a class="slot {{ 'bos' if bos else 'dolu' }}" style="{{ 'outline:3px solid #0a3d62;' if ara.get('tarih') == iso }}"
+    <a class="gun-kart {{ 'bos' if bos else 'dolu' }}" style="{{ 'outline:3px solid var(--ana-koyu); outline-offset:2px;' if ara.get('tarih') == iso }}"
        href="{{ url_for('panel', h=ara['h'], k=ara['k'], d=ara['d'], s=ara['s'], tarih=iso) }}">
-      {{ gun.strftime('%d.%m.%Y') }} · {{ bos }} boş
+      <strong>{{ gun.strftime('%d.%m.%Y') }}</strong>
+      <span>{{ gun_adlari[gun.weekday()] }}</span>
+      <em>{{ bos }} boş</em>
     </a>
   {% endfor %}
 {% endif %}

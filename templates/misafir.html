@@ -1,12 +1,26 @@
 {% extends "base.html" %}
-{% block icerik %}
-<h2>Misafir Olarak Devam Et</h2>
-<form method="post" class="kart" style="max-width:520px">
-  <div class="bilgi">Kayıt olmadan randevu alabilirsiniz. Ancak çıkış yaptığınızda randevularınızı tekrar görüntüleyemezsiniz.</div>
-  <p><input name="ad" placeholder="Ad" value="{{ form.get('ad', '') }}" required>
-     <input name="soyad" placeholder="Soyad" value="{{ form.get('soyad', '') }}" required></p>
-  <button>Devam et</button>
-  <a href="{{ url_for('kayit') }}" style="margin-left:10px">Bunun yerine kayıt ol</a>
-  <a href="{{ url_for('giris') }}" style="margin-left:10px">Geri dön</a>
-</form>
+{% block sayfa %}
+<div class="kimlik">
+  <div class="kimlik-kutu">
+    <aside class="kimlik-yan">
+      <span class="rol">Misafir</span>
+      <h2>Hesap açmadan randevu alın</h2>
+      <p>Yalnızca adınızı ve soyadınızı girin. Oturumunuz boyunca randevunuzu alabilir ve takip edebilirsiniz.</p>
+      <svg class="nabiz" viewBox="0 0 600 110" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 62h170l22-26 26 58 24-76 28 66 20-22h310" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      </svg>
+    </aside>
+    <form method="post" class="kimlik-form">
+      <h2>Misafir Olarak Devam Et</h2>
+      <div class="bilgi">Kayıt olmadan randevu alabilirsiniz. Ancak çıkış yaptığınızda randevularınızı tekrar görüntüleyemezsiniz.</div>
+      <div class="iki-sutun">
+        <label class="alan"><span>Ad</span><input name="ad" placeholder="Ad" value="{{ form.get('ad', '') }}" required></label>
+        <label class="alan"><span>Soyad</span><input name="soyad" placeholder="Soyad" value="{{ form.get('soyad', '') }}" required></label>
+      </div>
+      <button class="ana-dugme">Devam et</button>
+      <a class="geri bag" href="{{ url_for('kayit') }}">Bunun yerine kayıt ol</a>
+      <a class="geri" href="{{ url_for('giris') }}">Geri dön</a>
+    </form>
+  </div>
+</div>
 {% endblock %}

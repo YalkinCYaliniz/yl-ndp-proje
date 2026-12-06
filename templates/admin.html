@@ -1,6 +1,25 @@
 {% extends "base.html" %}
 {% block icerik %}
 <h2>Yönetim — {{ kullanici.rol() }} <small>({{ kullanici.kapsam_etiketi }})</small></h2>
+{% set bekleyen = randevular|selectattr('1.durum.name', 'equalto', 'BEKLIYOR')|list|length %}
+<div class="yonetim">
+<div class="istatistik">
+  <div><strong>{{ hastane_secenekleri|length }}</strong><span>Hastane</span></div>
+  <div><strong>{{ klinik_secenekleri|length }}</strong><span>Klinik</span></div>
+  <div><strong>{{ hizmet_secenekleri|length }}</strong><span>Hizmet</span></div>
+  <div><strong>{{ randevular|length }}</strong><span>Randevu</span></div>
+  <div class="{{ 'uyari' if bekleyen }}"><strong>{{ bekleyen }}</strong><span>Onay bekleyen</span></div>
+</div>
+
+<div class="sekmeler" role="tablist" aria-label="Yönetim bölümleri">
+  <button type="button" class="sekme-dugme" role="tab" data-hedef="sekme-yapi">Kurum yapısı</button>
+  <button type="button" class="sekme-dugme" role="tab" data-hedef="sekme-personel">Personel</button>
+  {% if 'klinik_yoneticisi_ata' in kullanici.yetkiler() %}<button type="button" class="sekme-dugme" role="tab" data-hedef="sekme-yonetici">Yöneticiler</button>{% endif %}
+  <button type="button" class="sekme-dugme" role="tab" data-hedef="sekme-gorunum">Yapı görünümü</button>
+  <button type="button" class="sekme-dugme" role="tab" data-hedef="sekme-randevu">Randevular{% if bekleyen %}<span class="sayac">{{ bekleyen }}</span>{% endif %}</button>
+</div>
+
+<section class="sekme" id="sekme-yapi" role="tabpanel">
 <div class="izgara">
 {% if 'hastane_ekle' in kullanici.yetkiler() %}
 <div class="kart"><b>Hastane ekle</b>
@@ -68,6 +87,11 @@
 </div>
 {% endif %}
 
+</div>
+</section>
+
+<section class="sekme" id="sekme-personel" role="tabpanel">
+<div class="izgara">
 <div class="kart"><b>Personel kaydet</b>
 <form method="post" action="{{ url_for('admin_personel') }}">
   <select name="tur" id="personel_tur_secim" onchange="personelTuruDegisti(this)">
@@ -180,6 +204,9 @@
     </select>
     <button class="tehlike">Doktordan ayır</button></form></div>
 
+</div>
+</section>
+
 <script>
 var tumGorevler = {{ gorevler|tojson }};
 function personelTuruDegisti(sel) {
@@ -291,6 +318,8 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 
 {% if 'klinik_yoneticisi_ata' in kullanici.yetkiler() %}
+<section class="sekme" id="sekme-yonetici" role="tabpanel">
+<div class="izgara">
 <div class="kart">
   <b>{{ 'Yönetici ata / rol değiştir' if 'hastane_yoneticisi_ata' in kullanici.yetkiler() else 'Klinik yöneticisi ata / değiştir' }}</b>
   <form method="post" action="{{ url_for('admin_rol_degistir') }}">
@@ -317,22 +346,35 @@ document.addEventListener('DOMContentLoaded', function() {
     <button>Rolü güncelle</button>
   </form>
 </div>
-{% endif %}
 </div>
+</section>
+{% endif %}
 
-<h2>Yapı ({{ kullanici.kapsam_etiketi }})</h2>
+<section class="sekme" id="sekme-gorunum" role="tabpanel">
+<h3 class="sekme-baslik">Yapı <small>({{ kullanici.kapsam_etiketi }})</small></h3>
 {% for h, hastane_klinikleri in yapi %}
-<details class="kart" {{ 'open' if yapi|length == 1 }}><summary><b style="display:inline">{{ h.ad }}</b> <small>({{ h.acilis.strftime('%H:%M') }}-{{ h.kapanis.strftime('%H:%M') }}) · {{ hastane_klinikleri|length }} klinik</small></summary>
+<details class="kart yapi-kart" {{ 'open' if yapi|length == 1 }}>
+  <summary><b>{{ h.ad }}</b> <small>({{ h.acilis.strftime('%H:%M') }}-{{ h.kapanis.strftime('%H:%M') }}) · {{ hastane_klinikleri|length }} klinik</small></summary>
+  <div class="yapi-izgara">
   {% for k in hastane_klinikleri %}
-  <div style="margin:8px 0 8px 12px"><b>{{ k.ad }}</b><br>
-    {% for d in k.doktorlar %}<span class="etiket">{{ d.tam_ad }} ({{ d.uzmanlik }}){{ ' · ' ~ d.asistan_metni if d.asistan_metni }}</span>{% endfor %}
-    {% for p in k.personeller %}<span class="etiket">{{ p.rol() }}: {{ p.tam_ad }} ({{ p.klinik_metni }}){{ ' → ' ~ p.doktor.tam_ad ~ ' (' ~ p.doktor.uzmanlik ~ ')' if p.doktor }}</span>{% endfor %}<br>
+  <div class="yapi-klinik"><h4>{{ k.ad }}</h4>
+    <div class="grup-etiket">Doktorlar</div>
+    {% for d in k.doktorlar %}<span class="etiket">{{ d.tam_ad }} ({{ d.uzmanlik }}){{ ' · ' ~ d.asistan_metni if d.asistan_metni }}</span>{% else %}<small>Doktor yok</small>{% endfor %}
+    {% if k.personeller %}
+    <div class="grup-etiket">Personel</div>
+    {% for p in k.personeller %}<span class="etiket">{{ p.rol() }}: {{ p.tam_ad }} ({{ p.klinik_metni }}){{ ' → ' ~ p.doktor.tam_ad ~ ' (' ~ p.doktor.uzmanlik ~ ')' if p.doktor }}</span>{% endfor %}
+    {% endif %}
+    <div class="grup-etiket">Hizmetler</div>
     {% for s in k.hizmetler %}<span class="etiket">{{ s.ad }} ({{ s.ucret_metni }})</span>{% else %}<small>Hizmet yok</small>{% endfor %}
   </div>
-  {% endfor %}</details>
+  {% endfor %}
+  </div>
+</details>
 {% endfor %}
+</section>
 
-<h2>Randevular ({{ kullanici.kapsam_etiketi }})</h2>
+<section class="sekme" id="sekme-randevu" role="tabpanel">
+<h3 class="sekme-baslik">Randevular <small>({{ kullanici.kapsam_etiketi }})</small></h3>
 <table>
   <tr><th>Tarih</th><th>Hastane / Klinik</th><th>Doktor</th><th>Hasta</th><th>Hizmet</th><th>Durum</th><th>İşlem</th></tr>
   {% for r_sira, r in randevular %}
@@ -352,4 +394,28 @@ document.addEventListener('DOMContentLoaded', function() {
   </td></tr>
   {% else %}<tr><td colspan="7">Randevu yok.</td></tr>{% endfor %}
 </table>
+</section>
+</div>
+
+<script>
+(function () {
+  var dugmeler = [].slice.call(document.querySelectorAll('.sekme-dugme'));
+  var bolumler = [].slice.call(document.querySelectorAll('.sekme'));
+  if (!dugmeler.length || !bolumler.length) return;
+  function ac(id) {
+    bolumler.forEach(function (b) { b.hidden = b.id !== id; });
+    dugmeler.forEach(function (d) {
+      var acik = d.getAttribute('data-hedef') === id;
+      d.classList.toggle('aktif', acik);
+      d.setAttribute('aria-selected', acik ? 'true' : 'false');
+    });
+    try { sessionStorage.setItem('yonetim-sekme', id); } catch (e) {}
+  }
+  var ilk = null;
+  try { ilk = sessionStorage.getItem('yonetim-sekme'); } catch (e) {}
+  if (!ilk || !document.getElementById(ilk)) ilk = dugmeler[0].getAttribute('data-hedef');
+  dugmeler.forEach(function (d) { d.addEventListener('click', function () { ac(d.getAttribute('data-hedef')); }); });
+  ac(ilk);
+})();
+</script>
 {% endblock %}

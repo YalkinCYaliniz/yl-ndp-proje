@@ -1,5 +1,13 @@
 {% extends "base.html" %}
 {% block icerik %}
+{% set bekleyen = randevular|selectattr('1.durum.name', 'equalto', 'BEKLIYOR')|list|length %}
+{% set onayli = randevular|selectattr('1.durum.name', 'equalto', 'ONAYLANDI')|list|length %}
+<div class="istatistik">
+  <div class="{{ 'uyari' if bekleyen }}"><strong>{{ bekleyen }}</strong><span>Onay bekleyen randevu</span></div>
+  <div><strong>{{ onayli }}</strong><span>Onaylı randevu</span></div>
+  <div><strong>{{ musaitlikler|length }}</strong><span>Müsaitlik aralığı</span></div>
+  <div><strong>{{ kullanici.asistanlar|length }}/{{ kullanici.MAX_ASISTAN }}</strong><span>Asistan</span></div>
+</div>
 <div class="izgara">
   <div class="kart"><b>Uzmanlık Alanım</b>
     <span class="rol">Doktor</span> {{ kullanici.uzmanlik }}</div>

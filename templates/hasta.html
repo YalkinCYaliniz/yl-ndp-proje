@@ -9,6 +9,14 @@
 <div class="bilgi">Misafir olarak devam ediyorsunuz. Çıkış yaptığınızda bu randevuları tekrar göremezsiniz.
   <a href="{{ url_for('kayit') }}">Kayıt olun</a></div>
 {% endif %}
+{% set bekleyen = randevular|selectattr('1.durum.name', 'equalto', 'BEKLIYOR')|list|length %}
+{% set onayli = randevular|selectattr('1.durum.name', 'equalto', 'ONAYLANDI')|list|length %}
+<div class="istatistik">
+  <div class="{{ 'uyari' if bekleyen }}"><strong>{{ bekleyen }}</strong><span>Onay bekleyen</span></div>
+  <div><strong>{{ onayli }}</strong><span>Onaylı randevu</span></div>
+  <div><strong>{{ randevular|length }}</strong><span>Toplam randevu</span></div>
+  <div><strong>{{ receteler|length }}</strong><span>Reçete</span></div>
+</div>
 <h2>Doktor veya Klinik Ara</h2>
 <form method="get" class="kart">
   <input name="q" value="{{ aranan }}" placeholder="Doktor veya klinik adı (örn. kardiyoloji, ayşe)" style="width:min(100%, 520px)">

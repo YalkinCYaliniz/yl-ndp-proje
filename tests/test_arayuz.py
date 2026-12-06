@@ -114,8 +114,15 @@ class ArayuzTest(unittest.TestCase):
         self.istemci.post("/admin/hastane", data={"ad": "Yeni", "acilis": "08:00", "kapanis": "17:00"})
         self.assertEqual(len(uygulama_modulu.uyg.kurum.hastaneler), onceki + 1)
 
-    def test_ana_sayfa_uc_grup(self):
-        sayfa = self.istemci.get("/").get_data(as_text=True)
+    def test_ana_sayfa_kullanici_listesi_gostermez(self):
+        # Ana sayfa giriş formudur; kullanıcı grupları yalnızca ?grup= adresiyle açılır
+        ana = self.istemci.get("/").get_data(as_text=True)
+        self.assertIn("kullanici_adi", ana)
+        self.assertNotIn("Demo hesapları", ana)
+        self.assertNotIn("Ali Demir", ana)
+
+    def test_grup_sayfasi_uc_grup(self):
+        sayfa = self.istemci.get("/?grup=admin").get_data(as_text=True)
         for baslik in ("Admin", "Personeller", "Kullanıcılar"):
             self.assertIn(baslik, sayfa)
 

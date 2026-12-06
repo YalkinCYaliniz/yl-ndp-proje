@@ -2,7 +2,7 @@
 {% block sayfa %}
 <section class="kahraman">
   <svg class="nabiz" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 70h330l30-34 34 76 32-96 36 84 26-30h140l30-34 34 76 32-96 36 84 26-30h414" fill="none" stroke="#0a7f8f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <path d="M0 70h330l30-34 34 76 32-96 36 84 26-30h140l30-34 34 76 32-96 36 84 26-30h414" fill="none" stroke="#1d5fd0" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
   </svg>
   <div class="kahraman-ic">
     <div>
@@ -59,6 +59,7 @@
   </div>
 </section>
 
+{% if secili %}
 <section class="demo" id="demo">
   <details {{ 'open' if secili }}>
     <summary>Demo hesapları (sunum için)</summary>
@@ -124,4 +125,5 @@
     {% endif %}
   </details>
 </section>
+{% endif %}
 {% endblock %}

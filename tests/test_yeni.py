@@ -579,9 +579,9 @@ class YeniArayuzTest(unittest.TestCase):
     def test_hizmet_secimi_doktor_secilince_gelir(self):
         self.giris(1)
         once = self.istemci.get("/panel?h=0&k=0").get_data(as_text=True)
-        self.assertNotIn("Hizmet seçin", once)
+        self.assertNotIn("Hangi hizmet?", once)
         sonra = self.istemci.get("/panel?h=0&k=0&d=0").get_data(as_text=True)
-        self.assertIn("Hizmet seçin", sonra)
+        self.assertIn("Hangi hizmet?", sonra)
 
     def test_doktor_hizmet_secimi_hasta_ekranini_etkiler(self):
         self.giris(4)       # Can (Kardiyoloji)

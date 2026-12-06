@@ -344,3 +344,28 @@ a.dolu:hover { background: #fdeaea; color: #9d2d2d; }
 /* Yönetim formlarındaki dar sayı alanları (satır içi genişlikleri aşar) */
 .izgara > .kart input[type="number"] { width: calc(50% - 8px) !important; }
 .izgara > .kart input[name="ekstra"] { width: 100% !important; }
+
+/* ---------- Kartlarla randevu seçimi ---------- */
+.adimlar li a { color: inherit; text-decoration: none; }
+.adimlar li.tamam:hover { border-color: var(--ana); }
+.secim-ozet { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.adim-baslik { margin: 8px 0 12px; font-size: 1.2rem; }
+.secim-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 8px; }
+.secim-kart {
+  display: flex; flex-direction: column; gap: 3px; padding: 18px 18px 14px; background: #fff;
+  border: 1.5px solid var(--kenar); border-radius: 18px; text-decoration: none; color: var(--yazi);
+  box-shadow: var(--golge); transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.secim-kart:hover, .secim-kart:focus-visible {
+  transform: translateY(-3px); border-color: var(--ana); box-shadow: 0 18px 32px -16px rgba(20, 63, 150, .5);
+}
+.secim-kart b { font-family: var(--font-baslik); font-size: 1.08rem; line-height: 1.25; }
+.secim-kart small { color: var(--gri); font-size: .85rem; }
+.secim-kart .ikon {
+  width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; margin-bottom: 8px;
+  background: var(--acik); color: var(--ana-koyu); font-family: var(--font-baslik); font-weight: 800; font-size: 1.1rem;
+}
+.secim-kart .rozet { align-self: flex-start; margin-bottom: 6px; }
+.secim-kart .fiyat { font-weight: 800; color: var(--ana-koyu); margin-top: 2px; }
+.secim-kart .sec { margin-top: 10px; align-self: flex-start; font-size: .76rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ana); }
+.secim-kart .sec::after { content: " >"; }

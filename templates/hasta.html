@@ -32,59 +32,97 @@
 </table>
 {% endif %}
 
-<h2>Randevu Al</h2>
+<h2 id="randevu-al">Randevu Al</h2>
+{% set ah = ara.get('h') %}{% set ak = ara.get('k') %}{% set ad = ara.get('d') %}{% set as_ = ara.get('s') %}
 <ol class="adimlar" aria-label="Randevu adımları">
-  <li class="{{ 'tamam' if secim.hastane }}">Hastane</li>
-  <li class="{{ 'tamam' if secim.klinik }}">Klinik</li>
-  <li class="{{ 'tamam' if secim.doktor }}">Doktor</li>
-  <li class="{{ 'tamam' if secim.hizmet }}">Hizmet</li>
-  <li class="{{ 'tamam' if secim.slotlar is not none }}">Gün</li>
+  <li class="{{ 'tamam' if secim.hastane }}">{% if secim.hastane %}<a href="{{ url_for('panel', _anchor='randevu-al') }}">Hastane</a>{% else %}Hastane{% endif %}</li>
+  <li class="{{ 'tamam' if secim.klinik }}">{% if secim.klinik %}<a href="{{ url_for('panel', h=ah, _anchor='randevu-al') }}">Klinik</a>{% else %}Klinik{% endif %}</li>
+  <li class="{{ 'tamam' if secim.doktor }}">{% if secim.doktor %}<a href="{{ url_for('panel', h=ah, k=ak, _anchor='randevu-al') }}">Doktor</a>{% else %}Doktor{% endif %}</li>
+  <li class="{{ 'tamam' if secim.hizmet }}">{% if secim.hizmet %}<a href="{{ url_for('panel', h=ah, k=ak, d=ad, _anchor='randevu-al') }}">Hizmet</a>{% else %}Hizmet{% endif %}</li>
+  <li class="{{ 'tamam' if secim.slotlar is not none }}">{% if secim.slotlar is not none %}<a href="{{ url_for('panel', h=ah, k=ak, d=ad, s=as_, _anchor='randevu-al') }}">Gün</a>{% else %}Gün{% endif %}</li>
   <li>Saat</li>
 </ol>
-<form method="get" class="kart">
-  <div class="secimler">
-  <label class="alan"><span>Hastane</span>
-  <select name="h" onchange="this.form.submit()">
-    <option value="">Hastane seçin</option>
-    {% for h in hastaneler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('h') == loop.index0|string }}>{{ h.ad }} ({{ h.acilis.strftime('%H:%M') }}-{{ h.kapanis.strftime('%H:%M') }})</option>{% endfor %}
-  </select></label>
-  {% if secim.hastane %}
-  <label class="alan"><span>Klinik</span>
-  <select name="k" onchange="this.form.submit()">
-    <option value="">Klinik seçin</option>
-    {% for k in secim.hastane.klinikler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('k') == loop.index0|string }}>{{ k.ad }}</option>{% endfor %}
-  </select></label>
-  {% endif %}
-  {% if secim.klinik %}
-  <label class="alan"><span>Doktor</span>
-  <select name="d" onchange="this.form.submit()">
-    <option value="">Doktor seçin</option>
-    {% for d in secim.klinik.doktorlar %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('d') == loop.index0|string }}>{{ d.tam_ad }} ({{ d.uzmanlik }}){{ ' · ' ~ d.asistan_metni if d.asistan_metni }}</option>{% endfor %}
-  </select></label>
-  {% endif %}
-  {% if secim.doktor %}
-  <label class="alan"><span>Hizmet</span>
-  <select name="s" onchange="this.form.submit()">
-    <option value="">Hizmet seçin</option>
-    {% for s in secim.hizmetler %}<option value="{{ loop.index0 }}" {{ 'selected' if ara.get('s') == loop.index0|string }}>{{ s.ad }} · {{ s.tur() }} · {{ s.sure_dk }} dk · {{ s.ucret_metni }}</option>{% endfor %}
-  </select></label>
-  {% endif %}
+
+{% if secim.hastane %}
+<div class="secim-ozet">
+  <span class="etiket">{{ secim.hastane.ad }}</span>
+  {% if secim.klinik %}<span class="etiket">{{ secim.klinik.ad }}</span>{% endif %}
+  {% if secim.doktor %}<span class="etiket">{{ secim.doktor.tam_ad }}</span>{% endif %}
+  {% if secim.hizmet %}<span class="etiket">{{ secim.hizmet.ad }}</span>{% endif %}
+</div>
+{% endif %}
+
+{% if not secim.hastane %}
+  <h3 class="adim-baslik">Hangi hastane?</h3>
+  <div class="secim-izgara">
+    {% for h in hastaneler %}
+    <a class="secim-kart" href="{{ url_for('panel', h=loop.index0, _anchor='randevu-al') }}">
+      <span class="ikon">{{ h.ad[0] }}</span>
+      <b>{{ h.ad }}</b>
+      <small>Çalışma saatleri: {{ h.acilis.strftime('%H:%M') }} - {{ h.kapanis.strftime('%H:%M') }}</small>
+      <small>{{ h.klinikler|length }} klinik</small>
+      <span class="sec">Seç</span>
+    </a>
+    {% else %}<p>Henüz tanımlı hastane yok.</p>{% endfor %}
   </div>
-  <noscript><button>Devam</button></noscript>
-  {% if secim.doktor %}
+
+{% elif not secim.klinik %}
+  <h3 class="adim-baslik">Hangi klinik?</h3>
+  <div class="secim-izgara">
+    {% for k in secim.hastane.klinikler %}
+    <a class="secim-kart" href="{{ url_for('panel', h=ah, k=loop.index0, _anchor='randevu-al') }}">
+      <span class="ikon">{{ k.ad[0] }}</span>
+      <b>{{ k.ad }}</b>
+      <small>{{ k.doktorlar|length }} doktor</small>
+      <span class="sec">Seç</span>
+    </a>
+    {% else %}<p>Bu hastanede henüz klinik yok.</p>{% endfor %}
+  </div>
+
+{% elif not secim.doktor %}
+  <h3 class="adim-baslik">Hangi doktor?</h3>
+  <div class="secim-izgara">
+    {% for d in secim.klinik.doktorlar %}
+    <a class="secim-kart" href="{{ url_for('panel', h=ah, k=ak, d=loop.index0, _anchor='randevu-al') }}">
+      <span class="ikon">{{ d.ad[0] }}{{ d.soyad[0] }}</span>
+      <b>{{ d.tam_ad }}</b>
+      <small>{{ d.uzmanlik }}</small>
+      {% if d.asistan_metni %}<small>{{ d.asistan_metni }}</small>{% endif %}
+      <small>{{ d.sunulan_hizmetler(secim.klinik)|length }} hizmet</small>
+      <span class="sec">Seç</span>
+    </a>
+    {% else %}<p>Bu klinikte henüz doktor yok.</p>{% endfor %}
+  </div>
+
+{% elif not secim.hizmet %}
   <div class="bilgi"><b>{{ secim.doktor.tam_ad }}</b> — {{ secim.doktor.uzmanlik }}
     {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}</div>
-  {% endif %}
-</form>
+  <h3 class="adim-baslik">Hangi hizmet?</h3>
+  <div class="secim-izgara">
+    {% for s in secim.hizmetler %}
+    <a class="secim-kart" href="{{ url_for('panel', h=ah, k=ak, d=ad, s=loop.index0, _anchor='randevu-al') }}">
+      <span class="rozet">{{ s.tur() }}</span>
+      <b>{{ s.ad }}</b>
+      <small>{{ s.sure_dk }} dk</small>
+      <span class="fiyat">{{ s.ucret_metni }}</span>
+      <span class="sec">Seç</span>
+    </a>
+    {% else %}<p>Bu doktor şu an hizmet vermiyor.</p>{% endfor %}
+  </div>
+
+{% else %}
+  <div class="bilgi"><b>{{ secim.doktor.tam_ad }}</b> — {{ secim.doktor.uzmanlik }}
+    {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}</div>
+{% endif %}
 
 {% if secim.gunler is not none %}
-  <h3>Müsait Günler <small>(yeşil: boş yer var, kırmızı: tamamen dolu)</small></h3>
+  <h3 class="adim-baslik">Hangi gün? <small>(yeşil: boş yer var, kırmızı: tamamen dolu)</small></h3>
   {% if not secim.gunler %}<p>Doktorun tanımlı müsaitliği yok.</p>{% endif %}
   {% set gun_adlari = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'] %}
   {% for gun, bos in secim.gunler %}
     {% set iso = gun.isoformat() %}
     <a class="gun-kart {{ 'bos' if bos else 'dolu' }}" style="{{ 'outline:3px solid var(--ana-koyu); outline-offset:2px;' if ara.get('tarih') == iso }}"
-       href="{{ url_for('panel', h=ara['h'], k=ara['k'], d=ara['d'], s=ara['s'], tarih=iso) }}">
+       href="{{ url_for('panel', h=ah, k=ak, d=ad, s=as_, tarih=iso, _anchor='randevu-al') }}">
       <strong>{{ gun.strftime('%d.%m.%Y') }}</strong>
       <span>{{ gun_adlari[gun.weekday()] }}</span>
       <em>{{ bos }} boş</em>
@@ -93,7 +131,7 @@
 {% endif %}
 
 {% if secim.slotlar is not none %}
-  <h3>Saat Tablosu <small>(yeşil: boş, kırmızı: dolu)</small></h3>
+  <h3 class="adim-baslik">Hangi saat? <small>(bir saate tıklayınca randevu alınır)</small></h3>
   {% if not secim.slotlar %}<p>Bu tarihte doktorun müsait saati yok.</p>{% endif %}
   {% for slot in secim.slotlar %}
     {% if slot.dolu or kullanici.randevu_engeli_var_mi() %}

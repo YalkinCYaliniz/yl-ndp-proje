@@ -1,10 +1,12 @@
 import os
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from datetime import datetime
 
-from randevu.depo import DepoTabani, JsonDepo, SqliteDepo
+from randevu.depo import Depo
 from randevu.odeme import KartOdeme
 from randevu.ornek_veri import ornek_veri
 
@@ -28,17 +30,11 @@ def zengin_veri():
     return uyg
 
 
-class SqliteDepoTest(unittest.TestCase):
+class DepoTest(unittest.TestCase):
     def setUp(self):
         self.klasor = tempfile.mkdtemp()
         self.dosya = os.path.join(self.klasor, "veri.db")
-        self.depo = SqliteDepo(self.dosya)
-
-    def test_iki_depo_ortak_tabandan_turer(self):
-        self.assertTrue(issubclass(SqliteDepo, DepoTabani))
-        self.assertTrue(issubclass(JsonDepo, DepoTabani))
-        with self.assertRaises(TypeError):
-            DepoTabani()                    # soyut sınıf örneklenemez
+        self.depo = Depo(self.dosya)
 
     def test_var_mi(self):
         self.assertFalse(self.depo.var_mi())
@@ -62,14 +58,6 @@ class SqliteDepoTest(unittest.TestCase):
         self.depo.kaydet(uyg)
         yeni = self.depo.yukle()
         self.assertEqual(self.depo._veri_olustur(yeni), self.depo._veri_olustur(uyg))
-
-    def test_sqlite_ve_json_ayni_sonucu_verir(self):
-        uyg = zengin_veri()
-        json_depo = JsonDepo(os.path.join(self.klasor, "veri.json"))
-        json_depo.kaydet(uyg)
-        self.depo.kaydet(uyg)
-        self.assertEqual(self.depo._veri_olustur(self.depo.yukle()),
-                         json_depo._veri_olustur(json_depo.yukle()))
 
     def test_randevu_durumlari_odeme_ve_recete_korunur(self):
         self.depo.kaydet(zengin_veri())
@@ -117,6 +105,33 @@ class SqliteDepoTest(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.depo._yaz(bozuk)
         self.assertEqual(len(self.depo.yukle().kullanicilar), len(uyg.kullanicilar))
+
+
+class IlkAcilisTest(unittest.TestCase):
+    """app içe aktarılınca veritabanı yoksa demo verisiyle oluşturulur, varsa dokunulmaz."""
+
+    KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+    def _uygulamayi_ac(self, db):
+        kod = f"import sys; sys.path.insert(0, {self.KOK!r}); import app"
+        env = dict(os.environ, RANDEVU_DB=db)
+        subprocess.run([sys.executable, "-c", kod], env=env, check=True, capture_output=True)
+
+    def test_veritabani_demo_kullanicilarla_olusur_ve_sonra_korunur(self):
+        db = os.path.join(tempfile.mkdtemp(), "veri.db")
+        self.assertFalse(os.path.exists(db))
+        self._uygulamayi_ac(db)
+        with sqlite3.connect(db) as b:
+            adet = b.execute("SELECT COUNT(*) FROM kullanicilar").fetchone()[0]
+            adlar = {r[0] for r in b.execute("SELECT kullanici_adi FROM kullanicilar")}
+            b.execute("UPDATE kullanicilar SET ad = 'Degistirildi' WHERE kullanici_adi = 'ali.demir'")
+        self.assertEqual(adet, len(ornek_veri().kullanicilar))
+        for ad in ("mehmet.kaya", "ayse.yilmaz", "ali.demir", "zeynep.acar"):
+            self.assertIn(ad, adlar)
+        self._uygulamayi_ac(db)                  # ikinci açılış: demo verisi yeniden yazılmaz
+        with sqlite3.connect(db) as b:
+            self.assertEqual(b.execute("SELECT ad FROM kullanicilar WHERE kullanici_adi = 'ali.demir'").fetchone()[0],
+                             "Degistirildi")
 
 
 if __name__ == "__main__":

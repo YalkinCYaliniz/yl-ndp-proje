@@ -1,3 +1,6 @@
+import os
+
+os.environ.setdefault("RANDEVU_DB", ":memory:")      # app içe aktarılmadan önce: testler veri.db oluşturmasın
 from datetime import datetime
 
 import randevu.randevu as randevu_modulu

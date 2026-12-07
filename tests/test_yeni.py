@@ -267,7 +267,7 @@ class OrnekVeriTest(unittest.TestCase):
 
 class YeniDepoTest(unittest.TestCase):
     def setUp(self):
-        self.depo = Depo(os.path.join(tempfile.mkdtemp(), "veri.json"))
+        self.depo = Depo(os.path.join(tempfile.mkdtemp(), "veri.db"))
 
     def test_doktor_hizmet_secimi_ve_recete_korunur(self):
         uyg = ornek_veri()
@@ -819,7 +819,7 @@ class GorevVeUzmanlikTest(TemelTest):
 
     def test_depo_gorevleri_saklar_ve_yukler(self):
         self.admin.gorev_ekle(self.uyg, "doktor", "Genetik")
-        with tempfile.NamedTemporaryFile("w+", delete=False, suffix=".json") as f:
+        with tempfile.NamedTemporaryFile("w+", delete=False, suffix=".db") as f:
             gecici_yol = f.name
         try:
             d = Depo(gecici_yol)
@@ -1440,7 +1440,7 @@ class SonGuncellemelerTest(unittest.TestCase):
         self.assertFalse(any(getattr(getattr(m, "hastane", None), "ad", None) == "Kadıköy Hastane" for m in ayse.musaitlik))
 
         # Depoya kaydet ve geri yükle; BulunamadiHatasi fırlatılmadan temiz açılmalı
-        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
+        with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as tmp:
             tmp_dosya = tmp.name
         try:
             depo = Depo(tmp_dosya)

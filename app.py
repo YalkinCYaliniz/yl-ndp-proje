@@ -1,4 +1,5 @@
 
+import os
 from datetime import date, datetime, time, timedelta
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
@@ -9,15 +10,20 @@ from randevu.kullanici import (Hasta, Doktor, Yonetici, SaglikPersoneli, Asistan
 from randevu.kurum import Hastane, Klinik, Muayene, Radyoloji, Laboratuvar
 from randevu.odeme import NakitOdeme, KartOdeme, SigortaOdeme
 from randevu.arama import Arama, sadelestir
-from randevu.depo import SqliteDepo
+from randevu.depo import Depo
 from randevu.ornek_veri import ornek_veri
 from randevu.uygulama import VARSAYILAN_SIFRE
 
 app = Flask(__name__)
 app.secret_key = "ndp-proje-gelistirme"
-depo = SqliteDepo("veri.db")
-# Kayıt dosyası varsa oradan yükle, yoksa örnek veriyle başla
-uyg = depo.yukle() if depo.var_mi() else ornek_veri(date.today() + timedelta(days=1))
+# Veritabanı dosyası: testler RANDEVU_DB ile geçici (bellek içi) bir veritabanı seçer
+depo = Depo(os.environ.get("RANDEVU_DB", "veri.db"))
+if depo.var_mi():
+    uyg = depo.yukle()
+else:
+    # İlk açılış: demo kullanıcıları, hastaneler ve doktorlar veritabanına hemen yazılır
+    uyg = ornek_veri(date.today() + timedelta(days=1))
+    depo.kaydet(uyg)
 
 ODEMELER = {"nakit": NakitOdeme(), "kart": KartOdeme(3), "sigorta": SigortaOdeme()}
 

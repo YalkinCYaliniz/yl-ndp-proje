@@ -13,7 +13,7 @@ from randevu.ornek_veri import ornek_veri
 
 class DepoTest(unittest.TestCase):
     def setUp(self):
-        self.dosya = os.path.join(tempfile.mkdtemp(), "veri.json")
+        self.dosya = os.path.join(tempfile.mkdtemp(), "veri.db")
         self.depo = Depo(self.dosya)
 
     def test_var_mi(self):

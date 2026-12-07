@@ -1,4 +1,4 @@
-import json
+import sqlite3
 import os
 import tempfile
 import unittest
@@ -25,7 +25,7 @@ class SifreTest(unittest.TestCase):
 
     def test_duz_sifre_saklanmaz(self):
         s = Sifre.olustur("gizli123")
-        self.assertNotIn("gizli123", json.dumps(s.sozluge()))
+        self.assertNotIn("gizli123", str(s.sozluge()))
 
     def test_sozluk_gidis_donus(self):
         s = Sifre.olustur("gizli123")
@@ -101,18 +101,23 @@ class UygulamaKimlikTest(unittest.TestCase):
 
 class KimlikKayitTest(unittest.TestCase):
     def setUp(self):
-        self.dosya = os.path.join(tempfile.mkdtemp(), "veri.json")
+        self.dosya = os.path.join(tempfile.mkdtemp(), "veri.db")
         self.depo = Depo(self.dosya)
 
-    def test_kimlik_json_ile_korunur_ve_duz_sifre_yazilmaz(self):
+    def _tum_degerler(self) -> list:
+        """Veritabanındaki bütün tabloların bütün değerlerini (metin olarak) listeler."""
+        with sqlite3.connect(self.dosya) as b:
+            tablolar = [t[0] for t in b.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+            return [str(deger) for t in tablolar for satir in b.execute(f"SELECT * FROM {t}") for deger in satir]
+
+    def test_kimlik_veritabaninda_korunur_ve_duz_sifre_yazilmaz(self):
         uyg = ornek_veri()
         uyg.hasta_kaydet("Yeni", "Hasta", "30000000001", "yeni@mail.com", "yeni_hasta", "ozel-sifre", "ozel-sifre")
         uyg.misafir_olustur("Gizli", "Misafir")
         self.depo.kaydet(uyg)
-        with open(self.dosya, encoding="utf-8") as f:
-            icerik = f.read()
-        self.assertNotIn("ozel-sifre", icerik)
-        self.assertNotIn(f'"{VARSAYILAN_SIFRE}"', icerik)
+        degerler = self._tum_degerler()
+        self.assertFalse(any("ozel-sifre" in d for d in degerler))      # düz şifre hiçbir yerde yok
+        self.assertNotIn(VARSAYILAN_SIFRE, degerler)                    # tam değer olarak da yok (sadece özet var)
         yeni = self.depo.yukle()
         self.assertIsNotNone(yeni.kimlik_dogrula("yeni_hasta", "ozel-sifre"))
         self.assertIsNotNone(yeni.kimlik_dogrula("ali.demir", VARSAYILAN_SIFRE))
@@ -121,13 +126,8 @@ class KimlikKayitTest(unittest.TestCase):
 
     def test_eski_kayitta_sifre_yoksa_varsayilan_atanir(self):
         self.depo.kaydet(ornek_veri())
-        with open(self.dosya, encoding="utf-8") as f:
-            veri = json.load(f)
-        for k in veri["kullanicilar"]:
-            for alan in ("sifre", "kullanici_adi", "eposta"):
-                k.pop(alan, None)
-        with open(self.dosya, "w", encoding="utf-8") as f:
-            json.dump(veri, f)
+        with sqlite3.connect(self.dosya) as b:       # şifresiz, eski biçimde bir kayıt gibi
+            b.execute("UPDATE kullanicilar SET sifre_tuz = NULL, sifre_ozet = NULL, kullanici_adi = NULL, eposta = NULL")
         yeni = self.depo.yukle()
         self.assertIsNotNone(yeni.kimlik_dogrula("ali.demir", VARSAYILAN_SIFRE))
 

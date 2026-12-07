@@ -180,6 +180,18 @@ class Klinik:
     def personeller(self) -> tuple:
         return tuple(self._personel)
 
+    @property
+    def hemsireler(self) -> tuple:
+        """Kliniğe atanmış, hasta kabulü yapma yetkisi olan personel (hemşireler)."""
+        return tuple(p for p in self._personel if p.yetki_var_mi("hasta_kabul"))
+
+    @property
+    def hemsire_metni(self) -> str:
+        """Ekranda göstermek için: 'Hemşire: Zeynep Acar' ya da boş (Doktor.asistan_metni gibi)."""
+        if not self.hemsireler:
+            return ""
+        return "Hemşire: " + ", ".join(h.tam_ad for h in self.hemsireler)
+
     def kapat(self) -> None:
         """Klinik kapatılırken tüm doktor ve personelin bu kliniğe bağlantısı kaldırılır."""
         calisanlar = self._doktorlar + self._personel

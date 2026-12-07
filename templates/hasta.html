@@ -30,7 +30,8 @@
   <tr>
     <td>{{ s.hastane.ad }}<br><small>{{ s.klinik.ad }}</small></td>
     <td>{{ s.doktor.tam_ad }}<br><small>{{ s.doktor.uzmanlik }}</small>
-        {% if s.doktor.asistanlar %}<br><span class="asistan">{{ s.doktor.asistan_metni }}</span>{% endif %}</td>
+        {% if s.doktor.asistanlar %}<br><span class="asistan">{{ s.doktor.asistan_metni }}</span>{% endif %}
+        {% if s.klinik.hemsire_metni %}<br><span class="asistan">{{ s.klinik.hemsire_metni }}</span>{% endif %}</td>
     <td>{{ s.hizmet.ad }}<br><small>{{ s.hizmet.sure_dk }} dk · {{ s.hizmet.ucret_metni }}</small></td>
     <td>{% if s.en_yakin %}<span class="slot bos" style="margin:0">{{ s.en_yakin.baslangic.strftime('%d.%m.%Y %H:%M') }}</span>
         {% else %}<span class="rozet iptal">Boş randevu yok</span>{% endif %}</td>
@@ -96,6 +97,7 @@
       <b>{{ d.tam_ad }}</b>
       <small>{{ d.uzmanlik }}</small>
       {% if d.asistan_metni %}<small>{{ d.asistan_metni }}</small>{% endif %}
+      {% if secim.klinik.hemsire_metni %}<small>{{ secim.klinik.hemsire_metni }}</small>{% endif %}
       <small>{{ d.sunulan_hizmetler(secim.klinik)|length }} hizmet</small>
       <span class="sec">Seç</span>
     </a>
@@ -104,7 +106,8 @@
 
 {% elif not secim.hizmet %}
   <div class="bilgi"><b>{{ secim.doktor.tam_ad }}</b> — {{ secim.doktor.uzmanlik }}
-    {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}</div>
+    {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}
+    {% if secim.klinik.hemsire_metni %} · {{ secim.klinik.hemsire_metni }}{% endif %}</div>
   <h3 class="adim-baslik">Hangi hizmet?</h3>
   <div class="secim-izgara">
     {% for s in secim.hizmetler %}
@@ -120,7 +123,8 @@
 
 {% else %}
   <div class="bilgi"><b>{{ secim.doktor.tam_ad }}</b> — {{ secim.doktor.uzmanlik }}
-    {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}</div>
+    {% if secim.doktor.asistanlar %} ·  {{ secim.doktor.asistan_metni }}{% endif %}
+    {% if secim.klinik.hemsire_metni %} · {{ secim.klinik.hemsire_metni }}{% endif %}</div>
 {% endif %}
 
 {% if secim.gunler is not none %}
@@ -162,7 +166,7 @@
   <tr>
     <td>{{ r.baslangic.strftime('%d.%m.%Y %H:%M') }}</td>
     <td>{{ r.hastane.ad }}<br><small>{{ r.klinik.ad }}</small></td>
-    <td>{{ r.doktor.tam_ad }} <small>({{ r.doktor.uzmanlik }})</small>{% if r.doktor.asistanlar %}<br><span class="asistan">{{ r.doktor.asistan_metni }}</span>{% endif %}</td>
+    <td>{{ r.doktor.tam_ad }} <small>({{ r.doktor.uzmanlik }})</small>{% if r.doktor.asistanlar %}<br><span class="asistan">{{ r.doktor.asistan_metni }}</span>{% endif %}{% if r.klinik.hemsire_metni %}<br><span class="asistan">{{ r.klinik.hemsire_metni }}</span>{% endif %}</td>
     <td>{{ r.hizmet.ad }}</td>
     <td>{{ r.hizmet.ucret_metni }}{% if r.odendi_mi %}<br><small>Ödendi: {{ r.odenen_tutar }} TL</small>{% endif %}</td>
     <td><span class="rozet {{ r.durum.name|lower }}">{{ r.durum.value }}</span>

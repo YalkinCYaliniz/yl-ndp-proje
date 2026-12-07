@@ -114,6 +114,23 @@ class ArayuzTest(unittest.TestCase):
         self.istemci.post("/admin/hastane", data={"ad": "Yeni", "acilis": "08:00", "kapanis": "17:00"})
         self.assertEqual(len(uygulama_modulu.uyg.kurum.hastaneler), onceki + 1)
 
+    def test_klinik_hemsiresi_modelde_sadece_hasta_kabul_yetkililer(self):
+        dahiliye = uygulama_modulu.uyg.kurum.hastaneler[0].klinikler[0]      # Merkez / Dahiliye
+        self.assertEqual([h.tam_ad for h in dahiliye.hemsireler], ["Zeynep Acar"])    # Elif (asistan) listede yok
+        self.assertEqual(dahiliye.hemsire_metni, "Hemşire: Zeynep Acar")
+        kardiyoloji = uygulama_modulu.uyg.kurum.hastaneler[0].klinikler[1]   # hemşiresi olmayan klinik
+        self.assertEqual(kardiyoloji.hemsire_metni, "")
+
+    def test_hasta_ekraninda_doktorla_birlikte_klinik_hemsiresi_gorunur(self):
+        self.giris(1)                                                      # Ali (hasta)
+        doktor_secimi = self.istemci.get("/panel?h=0&k=0").get_data(as_text=True)
+        self.assertIn("Asistan: Elif Aydın", doktor_secimi)
+        self.assertIn("Hemşire: Zeynep Acar", doktor_secimi)
+        hizmet_secimi = self.istemci.get("/panel?h=0&k=0&d=0").get_data(as_text=True)
+        self.assertIn("Hemşire: Zeynep Acar", hizmet_secimi)
+        arama = self.istemci.get("/panel?q=ayse").get_data(as_text=True)
+        self.assertIn("Hemşire: Zeynep Acar", arama)
+
     def test_ana_sayfa_kullanici_listesi_gostermez(self):
         # Ana sayfa giriş formudur; kullanıcı grupları yalnızca ?grup= adresiyle açılır
         ana = self.istemci.get("/").get_data(as_text=True)
